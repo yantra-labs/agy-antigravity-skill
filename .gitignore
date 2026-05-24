@@ -1,0 +1,12 @@
+# OS/editor
+.DS_Store
+.idea/
+.vscode/
+
+# Logs
+*.log
+.agy-*.log
+
+# Local scratch
+.tmp/
+tmp/
