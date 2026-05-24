@@ -2,7 +2,16 @@
 
 [![skills.sh](https://skills.sh/b/yantra-labs/agy-antigravity-skill)](https://skills.sh/yantra-labs/agy-antigravity-skill)
 
-Agent Skill for installing, verifying, updating, troubleshooting, and delegating work to the `agy` Antigravity CLI from Hermes Agent, Claude Code, OpenCode, Codex, Antigravity, Gemini CLI, Cursor, Cline, and other skills.sh-compatible tools.
+A skills.sh-compatible Agent Skill for using the `agy` Antigravity CLI safely from Hermes Agent, Claude Code, OpenCode, Codex, Antigravity, Gemini CLI, Cursor, Cline, and other agent tools.
+
+The repository uses the standard template-skill shape:
+
+```text
+agy-antigravity-skill/
+└── SKILL.md
+```
+
+`SKILL.md` contains only the required portable frontmatter fields (`name`, `description`) plus Markdown instructions, matching the format created by `npx skills init template-skill`.
 
 ## Install
 
@@ -37,16 +46,12 @@ npx skills add yantra-labs/agy-antigravity-skill --all
 - updates with `agy update`
 - safe one-shot delegation with `agy -p`
 - interactive handoff with `agy -i`
-- conversation continuation
+- conversation continuation and resume
 - workspace scoping with `--add-dir`
 - sandbox and permission guidance
 - logging with `--log-file`
 - plugin management with `agy plugin`
 - verification patterns for parent agents
-
-## Skill format
-
-This repository follows the open Agent Skills format used by https://www.skills.sh: a root `SKILL.md` file with YAML frontmatter containing `name` and `description`.
 
 ## Quick smoke test
 
@@ -55,6 +60,14 @@ command -v agy
 agy --version
 agy --help | sed -n '1,80p'
 ```
+
+## Validate this skill
+
+```bash
+npx skills add . --list
+```
+
+Expected result: one skill named `agy-antigravity-cli`.
 
 ## License
 
