@@ -28,13 +28,34 @@ Do not use this skill for general shell tasks that do not involve `agy`. Do not 
 
 1. Verify `agy` before using it.
 2. Bound the workspace with absolute paths.
-3. Prefer non-interactive `agy -p` for automation.
+3. When the user delegates a task to an agy model, send the actual task and collect the model's answer. A one-shot review can run headlessly. Use the interactive terminal when the user wants to use the picker or continue the conversation there.
 4. Use `agy -i` only for a real interactive handoff with a human or PTY-capable parent agent.
 5. Use `--sandbox` for read-only exploration, planning, and review tasks.
 6. Avoid `--dangerously-skip-permissions` unless the user explicitly approves it and the environment is disposable or otherwise safe.
 7. Use `--log-file` for non-trivial runs.
 8. Set `--print-timeout` long enough for the delegated task.
 9. Verify files, tests, commits, PRs, plugin changes, or other side effects independently after `agy` returns.
+
+## Select the model and reasoning effort
+
+In an interactive terminal, start `agy` and enter `/model` at the agy prompt to open the picker. Use `/effort` to inspect or change the reasoning level for the selected model. From the host shell, `agy models` lists available model IDs. For a headless run, pass `--model` and `--effort` when the caller requests specific settings. Record the effective selection if the CLI reports it. Available models and effort levels depend on the account and CLI version. [CLI reference](https://antigravity.google/docs/cli/reference/) · [Effort command](https://antigravity.google/docs/cli/commands/effort/)
+
+On Windows, `Get-Command agy -All` lists the binaries that PowerShell resolves. When investigating a version mismatch, compare `agy --version` with the path and signer returned by `Get-AuthenticodeSignature -LiteralPath (Get-Command agy).Source`.
+
+## Verify an image review
+
+Start in a directory containing the images to review. Put logs outside that directory, and ask agy to open each named image. For PDFs, render the relevant pages at a resolution where the details being reviewed are legible.
+
+```sh
+# Set MODEL and EFFORT to a supported pair for this installation.
+agy --sandbox --model "$MODEL" --effort "$EFFORT" --print-timeout 5m \
+  --log-file "../agy.log" --output-format stream-json \
+  -p "Open sample.png with read_file. Describe the highlighted object." > "../events.jsonl"
+```
+
+In CLI 1.5.x, a completed image read appears as a `step_update` with `tool_name=read_file`, `state=DONE`, and the input path in `tool_info.parameters.Path`. Check each requested image and the terminal `result` event for `status=SUCCESS` and a nonempty `response`. For a blind test, compare the answer with a visual detail chosen before the run and omitted from the prompt.
+
+On Windows, an initial login message can precede a successful silent sign-in. Wait for the final authentication outcome before retrying the task. The result's `duration_seconds` covers the reported run; total elapsed time can also include startup and shutdown.
 
 ## Quick reference
 
@@ -45,6 +66,7 @@ Do not use this skill for general shell tasks that do not involve `agy`. Do not 
 | Show help | `agy --help` or `agy help` |
 | One-shot prompt | `agy -p "<task>"` |
 | One-shot with timeout | `agy -p "<task>" --print-timeout 15m` |
+| Start interactive UI | `agy`, then `/model` and `/effort` |
 | Interactive prompt | `agy -i "<initial task>"` |
 | Continue latest conversation | `agy --continue` or `agy -c` |
 | Resume by conversation ID | `agy --conversation <id>` |
@@ -58,7 +80,7 @@ Do not use this skill for general shell tasks that do not involve `agy`. Do not 
 | Install plugin | `agy plugin install <target>` |
 | Validate plugin | `agy plugin validate <path>` |
 
-Observed `agy` 1.0.x CLI surface:
+The following examples come from agy 1.0.x. Run `agy --help` for the flags supported by the installed release.
 
 ```text
 --add-dir                       Add a directory to the workspace, repeatable
@@ -150,7 +172,7 @@ Common skills.sh target locations:
 
 ## Safe one-shot delegation
 
-Use `agy -p` for automation because it prints a final answer and exits.
+For a delegated one-shot task, `agy -p` prints the final answer and exits. Use the interactive workflow above for a requested model-picker session.
 
 Basic pattern:
 
@@ -202,7 +224,7 @@ This makes the delegated result easier for the parent agent to verify.
 
 ## Interactive handoff
 
-Use `agy -i` only when the parent runtime supports a real interactive terminal or a human wants to continue manually.
+Start with plain `agy` in a PTY to select settings before sending the task. If an initial task should be submitted immediately and the terminal should stay open, use `agy -i "<initial task>"`.
 
 ```bash
 agy --add-dir /absolute/path/to/repo -i "Start by reading the repository and ask me before making changes."
